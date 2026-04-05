@@ -88,3 +88,6 @@ Returns predicted total income and expenses in EUR.
 - [ ] MLflow experiment tracking
 - [ ] AWS ECS deployment
 - [ ] CI/CD pipeline
+
+📓 Training pipeline: [machine-learning-projects]
+(https://github.com/Spondon094/machine-learning-projects)
