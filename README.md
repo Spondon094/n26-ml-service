@@ -32,7 +32,7 @@ stress — all core to modern neobanking products.
 ## 📂 Dataset
 
 Data sourced from the
-[StrataScratch N26 project](https://platform.stratascratch.com).
+[N26 project].
 
 | File | Description | Size |
 |---|---|---|
