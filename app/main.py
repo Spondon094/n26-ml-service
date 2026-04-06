@@ -12,9 +12,17 @@ import pandas as pd
 from pathlib import Path
 
 # ── Load trained models once at startup ─────────────────────
-BASE_DIR       = Path(__file__).resolve().parent.parent
-model_income   = joblib.load(BASE_DIR / "model" / "model_income.pkl")
-model_expenses = joblib.load(BASE_DIR / "model" / "model_expenses.pkl")
+import os
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# In CI environment models won't exist — handle gracefully
+if os.getenv("CI"):
+    model_income   = None
+    model_expenses = None
+    print("⚠️  CI mode — models not loaded")
+else:
+    model_income   = joblib.load(BASE_DIR / "model" / "model_income.pkl")
+    model_expenses = joblib.load(BASE_DIR / "model" / "model_expenses.pkl")
 
 # ── Initialise FastAPI app ───────────────────────────────────
 app = FastAPI(
@@ -103,18 +111,15 @@ def root():
 # ── Prediction endpoint ──────────────────────────────────────
 @app.post("/predict")
 def predict(features: UserFeatures):
-    """
-    Accept user features and return predicted
-    total income and total expenses.
-    """
-    # Convert input to DataFrame
-    data = pd.DataFrame([features.model_dump()])
+    if model_income is None or model_expenses is None:
+        return {
+            "error": "Models not loaded",
+            "note": "Running in CI mode"
+        }
 
-    # Generate predictions
+    data = pd.DataFrame([features.model_dump()])
     pred_income   = model_income.predict(data)[0]
     pred_expenses = model_expenses.predict(data)[0]
-
-    # Clip negatives to 0
     pred_income   = max(float(pred_income),   0)
     pred_expenses = max(float(pred_expenses), 0)
 
